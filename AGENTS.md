@@ -33,6 +33,7 @@ Harness Adapter。它记录不可变执行事实和 Harness 原生恢复基线�
     ├── common/                  # 共享模型身份、请求/响应、Usage 与 Error
     ├── observation/             # SessionView / JobView，无 Store 依赖
     ├── ledger/observation/       # Ledger 内可选观察入口
+    ├── pig/observation/          # PiG 原生 Session 和嵌入式 Agent Loop 观测
     ├── agentgo/                 # ledger / observation 按接入库组织
     └── stores/
         ├── bolt/                 # 单文件 KV Store

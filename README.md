@@ -181,7 +181,7 @@ inputs and loop runs; `JobView` organizes task work across Sessions using the sa
 - TypeScript: `@compforge/agent-common`, `@compforge/agent-ledger`, `@compforge/agent-observation`.
 
 Library-specific adaptation lives together: `@compforge/agent-pi/ledger` and `/observation` for Pi;
-`go/agentgo/ledger` and `/observation` for AgentGo. Generic Ledger conversion is an optional entrypoint
+[Go PiG observation](docs/observation.md#pig-in-go) for coding sessions and embedded loops, and the standalone `go/agentgo` module for AgentGo ledger and observation. Generic Ledger conversion is an optional entrypoint
 inside Ledger, not a separate package. Same-named types with different purposes remain scoped to
 their package; consumers alias them where needed.
 
