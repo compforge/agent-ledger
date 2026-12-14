@@ -349,3 +349,34 @@ Import `github.com/compforge/agent-ledger/go/pig/observation`. Choose the source
 - For an embedded `agent.RunAgentLoop`, use `NewRuntime(sessionID)` with a host-owned ID in the `pig` namespace. Serialize observations across callbacks. Use `ObserveTool` for PiG JSON or RPC tool starts and ends. Pass the exact StreamFn input as a ModelCall to the shared observation builder via `Add`. Give each attempt a distinct ID. Call `Complete` with that ID and the observed response. Inputs and operations can also be added in source order. The runtime takes ownership of the supplied nodes. Call `Finish` once to validate and take the view. Unfinished calls stay unknown.
 
 Neither path executes tools or provides recovery. The adapter reads data without importing the PiG SDK. AgentGo support is in the independent `go/agentgo` module so applications importing common, observation or PiG have no AgentGo dependency. Use the existing AgentGo import paths and require its module explicitly when upgrading.
+
+## ATIF v2 export
+
+The Python read side writes consolidated [Harbor RFC 0004](https://github.com/harbor-framework/harbor/blob/4969b4058c2219e4cd497b468520abf828cfaffc/rfcs/0004-trajectory-format-v2.md)
+draft trajectories. Framework adapters own native decoding. Pi's TypeScript adapter and the Go
+PiG and AgentGo adapters can serialize their observation SessionView as `agent-ledger/session@1`.
+Pass that document to the same exporter used for a Ledger Session snapshot.
+
+```python
+from pathlib import Path
+from agent_ledger import dumps_atif
+from agent_ledger.observation import SessionView
+
+view = SessionView.model_validate_json(Path("session.json").read_bytes())
+Path("session.atif.jsonl").write_text(dumps_atif(view), encoding="utf-8")
+```
+
+`dumps_atif(await store.load_session(session_id))` accepts a Ledger snapshot directly.
+`project_atif` returns the ordered v2 record list including the first meta row.
+This replaces the earlier list of embedded v1.7 documents. The output is a `trajectories`
+document. It does not implement the runtime `events` stream.
+
+- One Session row carries provenance. Explicit Run IDs group paths. Unscoped nodes use the Session
+  ID for their path. Parent run references come from recorded run starts. Native branch metadata
+  stays in the evidence when the adapter has no explicit Run lineage.
+- Model attempts become agent steps. A tool action uses the unique observation node ID.
+  The native tool ID, input, output, status and evidence remain under
+  `extensions["org.compforge.agent-ledger"]`. An explicit model reference wins. Ledger calls in a
+  Turn with a single model attempt can share that Step. Other unlinked calls use system steps.
+- Recorded requests can contain private information. Apply the source's access and retention
+  policy to exported documents. Export does not resolve artifacts, replay tools or judge behavior.

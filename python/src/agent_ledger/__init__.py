@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING, Any
+
 from agent_ledger.adapters import (
     AdapterCapabilities,
     AdapterDescriptor,
@@ -54,4 +56,15 @@ from agent_ledger.models import (
 )
 from agent_ledger.recorder import AttemptHandle, LaneRecorder
 from agent_ledger.store import ActorStore, ArtifactStore, CheckpointStore, EventStore
-from agent_ledger.trajectory import project_atif
+
+if TYPE_CHECKING:
+    from agent_ledger.trajectory import dumps_atif, project_atif
+
+
+def __getattr__(name: str) -> Any:
+    # Keep observation an optional read side for Store and recorder users.
+    if name in {"project_atif", "dumps_atif"}:
+        from agent_ledger import trajectory
+
+        return getattr(trajectory, name)
+    raise AttributeError(name)
