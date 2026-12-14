@@ -1,3 +1,5 @@
+github.com/compforge/agent-ledger/go v0.0.0-20261214041153-eb7ed919a9b3 h1:I7SQRJd3jjn5QYRCoRQn/wyCBzz3kMdjeFd2ODBUags=
+github.com/compforge/agent-ledger/go v0.0.0-20261214041153-eb7ed919a9b3/go.mod h1:WRzBSt2XetH/JASBACtASoK+FjoajFBS212VtA6BCa8=
 github.com/compforge/agentgo v0.0.2-0.20261020095607-237e77c2a372 h1:7ZinV/Z6fUGbcwuIeqsyyZ6M8EECqbhefdcLYHiFVBk=
 github.com/compforge/agentgo v0.0.2-0.20261020095607-237e77c2a372/go.mod h1:ndD12lEg2BJSizJNmhZYtPqBQxbg37VR/p7vwjsl7y0=
 github.com/cyberphone/json-canonicalization v0.0.0-20241213102144-19d51d7fe467 h1:uX1JmpONuD549D73r6cgnxyUu18Zb7yHAy5AYU0Pm4Q=
