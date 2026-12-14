@@ -65,3 +65,24 @@ func TestRuntimeOverlappingCalls(t *testing.T) {
 		t.Fatal(err, v)
 	}
 }
+
+func TestEmbeddedToolBoundaries(t *testing.T) {
+	r := NewRuntime("s")
+	if err := r.Add(view.Nodes{(*view.ToolCall)(nil)}); err == nil {
+		t.Fatal("accepted nil")
+	}
+	var event ToolEvent
+	if err := json.Unmarshal([]byte(`{"type":"tool_execution_start","toolCallId":"c","toolName":"read","args":{"file":"a"}}`), &event); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.ObserveTool(view.Node{ID: "run/c"}, event); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.ObserveTool(view.Node{ID: "run/c"}, ToolEvent{Type: "tool_execution_end", ToolCallID: "c", IsError: true, Result: json.RawMessage(`"missing"`)}); err != nil {
+		t.Fatal(err)
+	}
+	v, err := r.Finish()
+	if err != nil || len(v.Nodes) != 1 || v.Nodes[0].Base().Status != "failed" {
+		t.Fatal(v, err)
+	}
+}
