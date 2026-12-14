@@ -2,10 +2,11 @@ package observation
 
 import (
 	"encoding/json"
-	"github.com/compforge/agent-ledger/go/common"
-	view "github.com/compforge/agent-ledger/go/observation"
 	"strings"
 	"testing"
+
+	"github.com/compforge/agent-ledger/go/common"
+	view "github.com/compforge/agent-ledger/go/observation"
 )
 
 const header = `{"type":"session","version":3,"id":"s"}` + "\n"
@@ -78,11 +79,41 @@ func TestEmbeddedToolBoundaries(t *testing.T) {
 	if err := r.ObserveTool(view.Node{ID: "run/c"}, event); err != nil {
 		t.Fatal(err)
 	}
+	if err := r.ObserveTool(view.Node{ID: "run/c"}, ToolEvent{Type: "tool_execution_end", ToolCallID: "other"}); err == nil {
+		t.Fatal("accepted mismatched tool result")
+	}
 	if err := r.ObserveTool(view.Node{ID: "run/c"}, ToolEvent{Type: "tool_execution_end", ToolCallID: "c", IsError: true, Result: json.RawMessage(`"missing"`)}); err != nil {
 		t.Fatal(err)
 	}
 	v, err := r.Finish()
 	if err != nil || len(v.Nodes) != 1 || v.Nodes[0].Base().Status != "failed" {
 		t.Fatal(v, err)
+	}
+
+	tool := v.Nodes[0].(*view.ToolCall)
+	if tool.Name != "read" || tool.ToolCallID != "c" || tool.Request.ToolName != "read" || string(tool.Request.Input) != `{"file":"a"}` || string(tool.Response.Output) != `"missing"` {
+		t.Fatal(tool)
+	}
+}
+
+func TestCompletedModelEvidence(t *testing.T) {
+	r := NewRuntime("s")
+	start := view.SourceRef{Source: "pig", ID: "1"}
+	end := view.SourceRef{Source: "pig", ID: "2"}
+	model := &view.ModelCall{Node: view.Node{ID: "r/m", Evidence: []view.SourceRef{start}}}
+	if err := r.Add(view.Nodes{model}); err != nil {
+		t.Fatal(err)
+	}
+	at := "2026-01-01T00:00:01Z"
+	reply := &common.CallResponse{Output: json.RawMessage(`"answer"`)}
+	if err := r.Complete(model.ID, at, "completed", reply, end); err != nil {
+		t.Fatal(err)
+	}
+	v, err := r.Finish()
+	if err != nil || len(v.Issues) > 0 || model.Status != "completed" || model.Response != reply || model.FinishedAt != at || len(model.Evidence) != 2 || model.Evidence[1] != end {
+		t.Fatal(model, err)
+	}
+	if err := r.Add(view.Nodes{model}); err == nil {
+		t.Fatal("accepted late model start")
 	}
 }

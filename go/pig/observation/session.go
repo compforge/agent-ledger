@@ -6,9 +6,10 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"io"
+
 	"github.com/compforge/agent-ledger/go/common"
 	view "github.com/compforge/agent-ledger/go/observation"
-	"io"
 )
 
 type entry struct {
