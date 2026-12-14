@@ -340,3 +340,12 @@ The caller controls total retention across files and Sessions. Readers preserve 
 and combine explicitly selected segments; native persistence and recovery remain with the Harness.
 See the [Pi integration](../typescript/packages/pi/README.md#supplement-native-session-evidence)
 for request boundaries, identity links, storage budgets and sharing.
+
+## PiG in Go
+
+Import `github.com/compforge/agent-ledger/go/pig/observation`. Choose the source that the application actually records.
+
+- `ReadSessionView(reader)` projects a v3 coding session JSONL file in append order. Native Pi sessions share the `pi` namespace with the TypeScript adapter. The tool result follows its parent chain to the matching proposal. A missing parent or model request is an evidence gap. A malformed record returns the observed prefix and an error.
+- For an embedded `agent.RunAgentLoop`, use `NewRuntime(sessionID)` with a host-owned ID in the `pig` namespace. Serialize observations across callbacks. Use `ObserveTool` for PiG JSON or RPC tool starts and ends. Pass the exact StreamFn input as a ModelCall to the shared observation builder via `Add`. Give each attempt a distinct ID. Call `Complete` with that ID and the observed response. Inputs and operations can also be added in source order. The runtime takes ownership of the supplied nodes. Call `Finish` once to validate and take the view. Unfinished calls stay unknown.
+
+Neither path executes tools or provides recovery. The adapter reads data without importing the PiG SDK. AgentGo support is in the independent `go/agentgo` module so applications importing common, observation or PiG have no AgentGo dependency. Use the existing AgentGo import paths and require its module explicitly when upgrading.
