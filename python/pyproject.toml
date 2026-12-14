@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agent-ledger"
+name = "compforge-agent-ledger"
 version = "0.2.0"
 description = "A framework-neutral event ledger for durable agent sessions"
 readme = "README.md"
